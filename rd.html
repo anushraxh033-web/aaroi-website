@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forever Friend — Keepsake Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-top: #1f1c2c;
+      --bg-mid: #4a3f6b;
+      --bg-low: #928dab;
+      --aurora-soft: rgba(255, 228, 214, 0.34);
+      --glass-bg: rgba(255, 250, 248, 0.9);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --ink-dark: #1f1b2e;
+      --ink-muted: #544e69;
+      --ice-accent: #7c5dfa;
+      --ice-deep: #d96b88;
+      --frost-tint: #fdf6f8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      color: var(--ink-dark);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 214, 224, 0.42), transparent 45%),
+        radial-gradient(circle at 82% 24%, rgba(196, 181, 253, 0.38), transparent 48%),
+        radial-gradient(circle at 50% 88%, rgba(254, 243, 199, 0.28), transparent 55%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-low) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 40px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 0),
+        radial-gradient(rgba(255, 228, 230, 0.12) 1px, transparent 0);
+      background-size: 56px 56px;
+      background-position: 0 0, 28px 28px;
+      z-index: 0;
+    }
+
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -16px;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 0 10px rgba(255, 228, 230, 0.85);
+      animation: snowfall linear infinite;
+      user-select: none;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translateY(-8vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(108vh) translateX(34px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .burst-item {
+      position: absolute;
+      font-size: 20px;
+      transform: translate(-50%, -50%);
+      animation: burstAnim 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstAnim {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.6);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(22deg);
+      }
+    }
+
+    .card-shell {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 999px;
+      padding: 6px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fffaf8;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fbcfe8, #c4b5fd, #fef3c7);
+      transition: width 0.35s ease;
+    }
+
+    .countdown-banner {
+      background: rgba(255, 250, 248, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: center;
+      color: #fffaf8;
+    }
+
+    .countdown-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      opacity: 0.92;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .countdown-cell {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      padding: 6px 4px;
+    }
+
+    .countdown-num {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .countdown-unit {
+      font-size: 0.68rem;
+      opacity: 0.85;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .chapter {
+      display: none;
+      animation: fadeUp 0.36s ease;
+    }
+
+    .chapter.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-box {
+      text-align: center;
+      padding: 36px 24px;
+      border-radius: 28px;
+      background: rgba(255, 250, 248, 0.2);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fffaf8;
+      box-shadow: 0 22px 50px rgba(18, 14, 34, 0.36);
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .script-heading {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(2.6rem, 8vw, 4rem);
+      line-height: 1.08;
+      margin-bottom: 8px;
+      text-shadow: 0 4px 18px rgba(15, 23, 42, 0.28);
+    }
+
+    .chapter-title {
+      font-family: "Great Vibes", cursive;
+      font-size: 2.35rem;
+      color: #4c2a6e;
+      text-align: center;
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    .lead-text {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: #fff5f8;
+      max-width: 440px;
+      margin: 0 auto 22px;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 46px rgba(18, 14, 34, 0.28);
+      text-align: center;
+    }
+
+    .photo-box {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--frost-tint);
+      border: 2px solid #e9d5ff;
+      box-shadow: 0 10px 24px rgba(124, 93, 250, 0.16);
+      cursor: pointer;
+    }
+
+    .photo-box img {
+      display: block;
+      width: 100%;
+      max-height: 330px;
+      object-fit: cover;
+    }
+
+    .caption-main {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+    }
+
+    .caption-sub {
+      font-size: 0.88rem;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .tap-note {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ice-accent);
+      margin-bottom: 12px;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 14px 0 16px;
+      text-align: left;
+    }
+
+    .pillar-item {
+      background: #ffffff;
+      border: 1px solid #e9d5ff;
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .pillar-item strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #6d28d9;
+      margin-bottom: 4px;
+    }
+
+    .pillar-item span {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .option-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 14px 0;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1.5px solid #e9d5ff;
+      background: #faf5ff;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn.active-option {
+      background: linear-gradient(135deg, var(--ice-accent), var(--ice-deep));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .secret-box {
+      padding: 22px 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fce7f3 0%, #ede9fe 100%);
+      border: 1px solid #ddd6fe;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .secret-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: grid;
+      place-items: center;
+      background: #ffffff;
+      color: var(--ice-accent);
+      font-size: 1.35rem;
+      box-shadow: 0 8px 18px rgba(124, 93, 250, 0.22);
+    }
+
+    .letter-box {
+      display: none;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid #e9d5ff;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: #2d2640;
+    }
+
+    .letter-box.open {
+      display: block;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .letter-box p + p {
+      margin-top: 10px;
+    }
+
+    .letter-sign {
+      margin-top: 14px;
+      text-align: right;
+      font-family: "Great Vibes", cursive;
+      font-size: 1.75rem;
+      color: var(--ice-accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--ice-accent), var(--ice-deep));
+      box-shadow: 0 10px 22px rgba(124, 93, 250, 0.28);
+    }
+
+    .btn-soft {
+      color: #4c2a6e;
+      background: #f3e8ff;
+      border: 1px solid #d8b4fe;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .nav-bar .btn {
+      flex: 1;
+      border-radius: 15px;
+      padding: 12px 14px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .feedback-line {
+      min-height: 22px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #6d28d9;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+  <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
+
+  <main class="card-shell">
+    <div class="progress-wrap" aria-label="Card progress">
+      <span id="stepCounter">Chapter 1 / 8</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="countdown-banner" aria-live="polite">
+      <div class="countdown-label" id="countdownTitle">New Year Countdown</div>
+      <div class="countdown-grid">
+        <div class="countdown-cell">
+          <div class="countdown-num" id="cdDays">00</div>
+          <div class="countdown-unit">Days</div>
+        </div>
+        <div class="countdown-cell">
+          <div class="countdown-num" id="cdHours">00</div>
+          <div class="countdown-unit">Hours</div>
+        </div>
+        <div class="countdown-cell">
+          <div class="countdown-num" id="cdMins">00</div>
+          <div class="countdown-unit">Mins</div>
+        </div>
+        <div class="countdown-cell">
+          <div class="countdown-num" id="cdSecs">00</div>
+          <div class="countdown-unit">Secs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chapter 0: Aesthetic Cover -->
+    <section class="chapter active" id="chapter-0">
+      <div class="hero-box">
+        <span class="tag-pill">Life Forever Friend</span>
+        <h1 class="script-heading">Through Every Season ❄️</h1>
+        <p class="lead-text">
+          A longer frosty keepsake made for a friendship that lasts—filled with moments, memories, laughs, and warm wishes for every year ahead.
+        </p>
+        <button class="btn btn-primary" type="button" onclick="goChapter(1, event)">
+          Begin the Card →
+        </button>
+      </div>
+    </section>
+
+    <!-- Chapter 1: Image #1 (12.jpeg) -->
+    <section class="chapter" id="chapter-1">
+      <div class="glass-card">
+        <h2 class="chapter-title">Open Skies &amp; Big Energy</h2>
+        <div class="photo-box" onclick="burst(event, ['❄️', '🏔️', '✨', '💙'])">
+          <img
+            id="img-slot-1"
+            src="12.jpeg"
+            alt="Outdoor mountain memory photo"
+            onerror="setFallback(this, 'Photo 1: 12.jpeg')"
+          />
+        </div>
+        <p class="caption-main">Always Bringing Bright Vibes</p>
+        <p class="caption-sub">
+          No matter how chilly the weather or busy the days get, having a true friend makes every view feel lighter.
+        </p>
+        <p class="tap-note">Tap the photo for a frost sparkle burst</p>
+        <div class="nav-bar">
+          <button class="btn btn-soft" type="button" onclick="goChapter(0, event)">← Back</button>
+          <button class="btn btn-primary" type="button" onclick="goChapter(2, event)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 2: Image #2 (13.jpeg) -->
+    <section class="chapter" id="chapter-2">
+      <div class="glass-card">
+        <h2 class="chapter-title">Moonlight &amp; Laughs</h2>
+        <div class="photo-box" onclick="burst(event, ['🌙', '❄️', '✨', '🩵'])">
+          <img
+            id="img-slot-2"
+            src="13.jpeg"
+            alt="Fun casual snapshot with lyrics overlay"
+            onerror="setFallback(this, 'Photo 2: 13.jpeg')"
+          />
+        </div>
+        <p class="caption-main">Effortless Comfort &amp; Inside Jokes</p>
+        <p class="caption-sub">
+          The best friendships are the ones where you can joke around, share random songs, and pick up right where you left off.
+        </p>
+        <p class="tap-note">Tap the photo for a moonlight snow burst</p>
+        <div class="nav-bar">
+          <button class="btn btn-soft" type="button" onclick="goChapter(1, event)">← Back</button>
+          <button class="btn btn-primary" type="button" onclick="goChapter(3, event)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 3: Image #3 (Third Customizable Slot) -->
+    <section class="chapter" id="chapter-3">
+      <div class="glass-card">
+        <h2 class="chapter-title">Crystal Moments Ahead</h2>
+        <div class="photo-box" onclick="burst(event, ['❄️', '💎', '🌟', '✨'])">
+          <!-- VISUAL IMAGE #3: Point src to a 3rd photo like "14.jpeg" -->
+          <img
+            id="img-slot-3"
+            src="14.jpeg"
+            alt="Third friendship memory visual"
+            onerror="setFallback(this, 'Photo 3: Add 14.jpeg or your 3rd photo')"
+          />
+        </div>
+        <p class="caption-main">More Chapters Still to Come</p>
+        <p class="caption-sub">
+          Here is to new trips, quiet talks, spontaneous plans, and milestones we get to celebrate side by side.
+        </p>
+        <p class="tap-note">Tap the photo to send crystal sparkles</p>
+        <div class="nav-bar">
+          <button class="btn btn-soft" type="button" onclick="goChapter(2, event)">← Back</button>
+          <button class="btn btn-primary" type="button" onclick="goChapter(4, event)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 4: Forever Friend Highlights -->
+    <section class="chapter" id="chapter-4">
+      <div class="glass-card">
+        <h2 class="chapter-title">Why Forever Friends Matter</h2>
+        <p class="caption-sub">
+          Some bonds don't fade with time or distance—they stay steady like winter evergreens.
+        </p>
+        <div class="pillars-grid">
+          <div class="pillar-item">
+            <strong>❄️ Steady Support</strong>
+            <span>Showing up on good days and quiet days alike.</span>
+          </div>
+          <div class="pillar-item">
+            <strong>✨ Shared Laughs</strong>
+            <span>Turning ordinary moments into favorite stories.</span>
+          </div>
+          <div class="pillar-item">
+            <strong>🩵 Real Honesty</strong>
+            <span>Being yourself without needing a filter.</span>
+          </div>
+          <div class="pillar-item">
+            <strong>🌟 Long Horizon</strong>
+            <span>Cheering each other on year after year.</span>
+          </div>
+        </div>
+        <div class="nav-bar">
+          <button class="btn btn-soft" type="button" onclick="goChapter(3, event)">← Back</button>
+          <button class="btn btn-primary" type="button" onclick="goChapter(5, event)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 5: Interactive Check-In -->
+    <section class="chapter" id="chapter-5">
+      <div class="glass-card">
+        <h2 class="chapter-title">Winter Friendship Pick</h2>
+        <p class="caption-main">Pick the vibe for our next hang-out:</p>
+        <div class="option-stack">
+          <button class="option-btn" type="button" onclick="pickVibe(this, 'Hot cocoa & long catch-up talks ☕❄️')">
+            Hot cocoa &amp; long catch-up talks ☕❄️
+          </button>
+          <button class="option-btn" type="button" onclick="pickVibe(this, 'Road trip or scenic winter walk 🏔️✨')">
+            Road trip or scenic winter walk 🏔️✨
+          </button>
+          <button class="option-btn" type="button" onclick="pickVibe(this, 'Non-stop memes, music & laughs 🎶😄')">
+            Non-stop memes, music &amp; laughs 🎶😄
+          </button>
+        </div>
+        <div class="feedback-line" id="vibeFeedback"></div>
+        <div class="nav-bar">
+          <button class="btn btn-soft" type="button" onclick="goChapter(4, event)">← Back</button>
+          <button class="btn btn-primary" type="button" onclick="goChapter(6, event)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 6: Secret Frost Capsule -->
+    <section class="chapter" id="chapter-6">
+      <div class="glass-card">
+        <h2 class="chapter-title">Frost Capsule</h2>
+        <div class="secret-box" id="capsuleClosed" onclick="openCapsule(event)">
+          <div class="secret-badge">❄️</div>
+          <p class="caption-main">Tap to Unseal a Time-Capsule Note</p>
+          <p class="caption-sub">A reminder tucked inside winter frost</p>
+        </div>
+        <div class="letter-box" id="capsuleOpen">
+          <p>
+            <strong>Capsule unlocked:</strong> True friends are rare. No matter how much life changes, having someone in your corner who truly gets you is a gift worth keeping close.
+          </p>
+        </div>
+        <div class="nav-bar">
+          <button class="btn btn-soft" type="button" onclick="goChapter(5, event)">← Back</button>
+          <button class="btn btn-primary" type="button" onclick="goChapter(7, event)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 7: Full Friendship Letter & Finale -->
+    <section class="chapter" id="chapter-7">
+      <div class="glass-card">
+        <h2 class="chapter-title">A Letter for a Forever Friend</h2>
+        <div class="secret-box" onclick="toggleMainLetter(event)">
+          <div class="secret-badge">✉️</div>
+          <p class="caption-main">Tap to Open or Fold the Letter</p>
+        </div>
+
+        <div class="letter-box open" id="mainLetter">
+          <p>To a life-forever friend,</p>
+          <p>
+            Thank you for the laughter, the patience, the shared memories, and every moment that made ordinary days feel brighter.
+          </p>
+          <p>
+            Wishing you peace of mind, big wins, health, and endless reasons to smile in every season ahead.
+          </p>
+          <div class="letter-sign">Always Your Friend ❄️</div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" type="button" onclick="sendCheers(event)">
+            Send Frosty Cheers ❄️
+          </button>
+          <button class="btn btn-soft" type="button" onclick="goChapter(0, event)">
+            Read Again ↺
+          </button>
+        </div>
+        <div class="feedback-line" id="cheersFeedback"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const totalChapters = 8;
+    let currentChapter = 0;
+
+    (function buildSnowflakes() {
+      const layer = document.getElementById("snowLayer");
+      const glyphs = ["❄", "❅", "✦", "·"];
+      for (let i = 0; i < 38; i++) {
+        const flake = document.createElement("span");
+        flake.className = "snowflake";
+        flake.textContent = glyphs[i % glyphs.length];
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.fontSize = `${10 + Math.random() * 14}px`;
+        flake.style.animationDuration = `${8 + Math.random() * 9}s`;
+        flake.style.animationDelay = `${-Math.random() * 11}s`;
+        layer.appendChild(flake);
+      }
+    })();
+
+    function updateNewYearCountdown() {
+      const now = new Date();
+      const nextYear = now.getFullYear() + 1;
+      const target = new Date(nextYear, 0, 1, 0, 0, 0);
+      const diff = Math.max(0, target - now);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("countdownTitle").textContent = `New Year ${nextYear} Countdown`;
+      document.getElementById("cdDays").textContent = String(days).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(secs).padStart(2, "0");
+    }
+
+    function setFallback(imgEl, label) {
+      if (imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = "1";
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='420' viewBox='0 0 600 420'>
+        <defs>
+          <linearGradient id='iceg' x1='0' y1='0' x2='1' y2='1'>
+            <stop offset='0%' stop-color='#fce7f3'/>
+            <stop offset='100%' stop-color='#ddd6fe'/>
+          </linearGradient>
+        </defs>
+        <rect width='600' height='420' fill='url(#iceg)'/>
+        <text x='300' y='198' text-anchor='middle' font-family='sans-serif' font-size='26' font-weight='bold' fill='#4c2a6e'>${label}</text>
+        <text x='300' y='236' text-anchor='middle' font-family='sans-serif' font-size='17' fill='#6d28d9'>Place image in same folder as index.html</text>
+      </svg>`;
+      imgEl.src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    }
+
+    function updateProgress() {
+      document.getElementById("stepCounter").textContent = `Chapter ${currentChapter + 1} / ${totalChapters}`;
+      const pct = ((currentChapter + 1) / totalChapters) * 100;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function goChapter(index, ev) {
+      if (index < 0 || index >= totalChapters) return;
+      const chapters = document.querySelectorAll(".chapter");
+      chapters.forEach((c) => c.classList.remove("active"));
+      chapters[index].classList.add("active");
+      currentChapter = index;
+      updateProgress();
+      if (ev) burst(ev, ["❄️", "✨", "🩵"]);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function pickVibe(btn, msg) {
+      document.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("active-option"));
+      btn.classList.add("active-option");
+      document.getElementById("vibeFeedback").textContent = msg;
+      burst({ clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 }, ["❄️", "✨", "🎉"]);
+    }
+
+    function openCapsule(ev) {
+      document.getElementById("capsuleClosed").style.display = "none";
+      document.getElementById("capsuleOpen").classList.add("open");
+      burst(ev, ["❄️", "💎", "✨"]);
+    }
+
+    function toggleMainLetter(ev) {
+      document.getElementById("mainLetter").classList.toggle("open");
+      burst(ev, ["❄️", "✉️", "🩵"]);
+    }
+
+    function sendCheers(ev) {
+      document.getElementById("cheersFeedback").textContent = "Frosty cheers sent to your forever friend! ❄️";
+      burst(ev, ["❄️", "✨", "🩵", "🌟"]);
+    }
+
+    function burst(ev, symbols) {
+      const layer = document.getElementById("burstLayer");
+      const x = ev && typeof ev.clientX === "number" && ev.clientX > 0 ? ev.clientX : window.innerWidth / 2;
+      const y = ev && typeof ev.clientY === "number" && ev.clientY > 0 ? ev.clientY : window.innerHeight / 2;
+
+      for (let i = 0; i < 12; i++) {
+        const el = document.createElement("span");
+        el.className = "burst-item";
+        el.textContent = symbols[i % symbols.length];
+        const angle = (Math.PI * 2 * i) / 12 + (Math.random() * 0.25 - 0.125);
+        const dist = 50 + Math.random() * 75;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 920);
+      }
+    }
+
+    updateProgress();
+    updateNewYearCountdown();
+    setInterval(updateNewYearCountdown, 1000);
+  </script>
+</body>
+</html>
